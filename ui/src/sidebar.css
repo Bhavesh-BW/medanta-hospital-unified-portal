@@ -1,14 +1,18 @@
 :root {
-  --portal-bg: #f8fafc;
-  --sidebar-bg: #ffffff;
-  --sidebar-border: #e2e8f0;
-  --sidebar-text: #475569;
-  --sidebar-text-active: #0369a1;
-  --sidebar-item-hover: #f8fafc;
-  --sidebar-item-active: #f0f9ff;
-  --sidebar-accent: #0284c7;
-  --sidebar-accent-glow: rgba(2, 132, 199, 0.25);
-  --font-portal: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  --portal-bg: #f7f1ee;
+  --sidebar-bg: #fefefa;
+  --sidebar-border: #eadfd9;
+  --sidebar-text: #4a4a4a;
+  --sidebar-text-active: #9a3148;
+  --sidebar-item-hover: #fdf6f7;
+  --sidebar-item-active: #fdf6f7;
+  --sidebar-accent: #d45770;
+  --sidebar-accent-glow: rgba(212, 87, 112, 0.25);
+  --font-portal: 'Poppins', Lato, system-ui, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --ink: #221f1f;
+  --rose: #d45770;
+  --cream: #fefefa;
 }
 
 * {
@@ -19,8 +23,11 @@ body, html {
   margin: 0;
   padding: 0;
   font-family: var(--font-portal);
-  background: var(--portal-bg);
-  color: #0f172a;
+  background: #f7f1ee;
+  background-image:
+    radial-gradient(900px 420px at 100% -8%, rgba(212, 87, 112, 0.14), transparent 60%),
+    radial-gradient(700px 360px at -10% 0%, rgba(203, 235, 242, 0.55), transparent 55%);
+  color: #221f1f;
   height: 100vh;
   width: 100vw;
   overflow: hidden;
@@ -39,9 +46,9 @@ body, html {
 
 /* ── Top App Bar (Slim & Always Visible) ─────────────────────────── */
 .portal-topbar {
-  height: 52px;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  height: 64px;
+  background: #fefefa;
+  border-bottom: 1px solid #eadfd9;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -77,8 +84,8 @@ body, html {
 
 .hamburger-btn:hover {
   background: #f1f5f9;
-  border-color: #0284c7;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22);
+  border-color: #d45770;
+  box-shadow: 0 2px 8px rgba(212, 87, 112, 0.22);
   transform: scale(1.04);
 }
 
@@ -92,7 +99,7 @@ body, html {
 }
 
 .hamburger-btn:hover .hamburger-line {
-  background: #0284c7;
+  background: #d45770;
 }
 
 .topbar-brand {
@@ -102,15 +109,27 @@ body, html {
 }
 
 .topbar-brand-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #d45770;
   display: grid;
   place-items: center;
-  color: #fff;
-  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+  color: #fefefa;
+  box-shadow: 0 2px 6px rgba(212, 87, 112, 0.3);
   flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.topbar-kicker {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #d45770;
 }
 
 .topbar-brand-icon svg {
@@ -124,11 +143,12 @@ body, html {
 }
 
 .topbar-title {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: #0f172a;
-  letter-spacing: -0.2px;
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  color: #221f1f;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
 
 .topbar-subtitle {
@@ -189,7 +209,7 @@ body, html {
 
 .topbar-action-btn:hover {
   background: #f1f5f9;
-  color: #0284c7;
+  color: #d45770;
   border-color: #cbd5e1;
 }
 
@@ -234,9 +254,9 @@ body, html {
 }
 
 .topbar-env-btn.active {
-  background: #0284c7;
+  background: #d45770;
   color: #ffffff;
-  box-shadow: 0 1px 4px rgba(2, 132, 199, 0.35);
+  box-shadow: 0 1px 4px rgba(212, 87, 112, 0.35);
 }
 
 .topbar-clock {
@@ -321,15 +341,19 @@ body, html {
 }
 
 .brand-emblem {
-  width: 38px;
-  height: 38px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #d45770;
   display: grid;
   place-items: center;
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
+  color: #fefefa;
+  box-shadow: 0 2px 8px rgba(212, 87, 112, 0.28);
   flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .brand-emblem svg {
@@ -339,9 +363,10 @@ body, html {
 
 .brand-info h2 {
   margin: 0;
-  font-size: 14px;
-  font-weight: 800;
-  color: #0f172a;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  color: #221f1f;
   letter-spacing: -0.2px;
 }
 
@@ -418,9 +443,9 @@ body, html {
 
 .nav-item.active {
   background: var(--sidebar-item-active);
-  border-color: #bae6fd;
+  border-color: #f5d1d8;
   color: var(--sidebar-text-active);
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.10);
+  box-shadow: 0 2px 8px rgba(212, 87, 112, 0.10);
 }
 
 .nav-item.active::before {
@@ -431,8 +456,8 @@ body, html {
   bottom: 8px;
   width: 3.5px;
   border-radius: 0 4px 4px 0;
-  background: #0284c7;
-  box-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
+  background: #d45770;
+  box-shadow: 0 0 8px rgba(212, 87, 112, 0.35);
 }
 
 .nav-icon {
@@ -458,7 +483,7 @@ body, html {
 }
 
 .nav-item.active .nav-title {
-  color: #0369a1;
+  color: #9a3148;
   font-weight: 800;
 }
 
@@ -473,7 +498,7 @@ body, html {
 }
 
 .nav-item.active .nav-sub {
-  color: #0284c7;
+  color: #d45770;
 }
 
 .nav-badge {
@@ -537,9 +562,9 @@ body, html {
 }
 
 .env-btn.active {
-  background: #0284c7;
+  background: #d45770;
   color: #ffffff;
-  box-shadow: 0 1px 4px rgba(2, 132, 199, 0.35);
+  box-shadow: 0 1px 4px rgba(212, 87, 112, 0.35);
 }
 
 .system-status {
@@ -648,13 +673,13 @@ body, html {
 
 .sidebar-pin-btn:hover {
   background: #f1f5f9;
-  color: #0284c7;
+  color: #d45770;
   border-color: #cbd5e1;
 }
 
 .sidebar-pin-btn.active {
   background: #e0f2fe;
-  color: #0284c7;
+  color: #d45770;
   border-color: #7dd3fc;
 }
 
@@ -665,7 +690,7 @@ body, html {
   left: 0;
   right: 0;
   height: 3px;
-  background: rgba(2, 132, 199, 0.15);
+  background: rgba(212, 87, 112, 0.15);
   overflow: hidden;
   z-index: 60;
 }
@@ -676,7 +701,7 @@ body, html {
   left: 0;
   bottom: 0;
   width: 40%;
-  background: linear-gradient(90deg, #0284c7, #38bdf8, #0ea5e9);
+  background: linear-gradient(90deg, #d45770, #f5d1d8, #d45770);
   border-radius: 2px;
   animation: progressPulse 1.2s infinite ease-in-out;
 }
@@ -729,7 +754,7 @@ body, html {
   width: 36px;
   height: 36px;
   border: 3px solid #e2e8f0;
-  border-top-color: #0284c7;
+  border-top-color: #d45770;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -798,7 +823,7 @@ body, html {
   border-radius: 4px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
-  color: #0284c7;
+  color: #d45770;
 }
 
 .offline-actions {
@@ -810,21 +835,21 @@ body, html {
 }
 
 .btn-switch-cloud {
-  background: #0284c7;
+  background: #d45770;
   color: #ffffff;
-  border: 1px solid #0284c7;
+  border: 1px solid #d45770;
   padding: 9px 18px;
   border-radius: 9px;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+  box-shadow: 0 2px 8px rgba(212, 87, 112, 0.3);
 }
 
 .btn-switch-cloud:hover {
-  background: #0369a1;
-  border-color: #0369a1;
+  background: #9a3148;
+  border-color: #9a3148;
   transform: translateY(-1px);
 }
 

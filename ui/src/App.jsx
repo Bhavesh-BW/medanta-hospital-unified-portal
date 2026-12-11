@@ -22,10 +22,8 @@ export function App() {
       const params = new URLSearchParams(window.location.search);
       const envParam = params.get('env');
       if (envParam === 'local' || envParam === 'server') return envParam;
-      const saved = localStorage.getItem('portal_env');
-      if (saved === 'local' || saved === 'server') return saved;
     } catch (e) {}
-    return 'server'; // Default to Cloud Server (all 5 live RTX GPU services)
+    return 'local';
   });
 
   // Docked/pinned sidebar state for wide screens
@@ -167,15 +165,10 @@ export function App() {
 
           {/* Brand */}
           <div className="topbar-brand">
-            <div className="topbar-brand-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="M9 12l2 2 4-4" />
-              </svg>
-            </div>
+            <div className="topbar-brand-icon">H</div>
             <div className="topbar-brand-text">
-              <span className="topbar-title">Medanta Operations</span>
-              <span className="topbar-subtitle">Hospital AI Suite · 6 Vision Engines</span>
+              <span className="topbar-kicker">Fine Baking</span>
+              <span className="topbar-title">Harley's</span>
             </div>
           </div>
 
@@ -266,15 +259,10 @@ export function App() {
       >
         {/* Brand Header with Pin and Close Controls */}
         <div className="sidebar-brand">
-          <div className="brand-emblem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="M9 12l2 2 4-4" />
-            </svg>
-          </div>
+          <div className="brand-emblem">H</div>
           <div className="brand-info">
-            <h2>Medanta Operations</h2>
-            <p>Hospital Vision AI Suite</p>
+            <h2>Harley's</h2>
+            <p>Fine Baking</p>
           </div>
 
           {/* Pin Sidebar Toggle Button */}
@@ -300,7 +288,7 @@ export function App() {
 
         {/* Navigation Modules (All 6 Vision Engines) */}
         <nav className="sidebar-nav">
-          <div className="nav-section-title">Clinical &amp; Operations AI (6 Engines)</div>
+          <div className="nav-section-title">Harley's floors</div>
           {MODULE_REGISTRY.map((mod) => {
             const isActive = mod.id === activeModuleId;
             return (
@@ -332,10 +320,10 @@ export function App() {
           <div className="system-status">
             <span>
               <span className="status-dot" style={{ marginRight: 6 }}></span>
-              {environment === 'server' ? 'Cloud Server (RTX GPU)' : 'Local Machine (Dev Mode)'}
+              {environment === 'server' ? 'Cloud server' : 'This computer'}
             </span>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#64748b' }}>
-              {environment === 'server' ? 'Port 310xx' : 'Port 81xx'}
+            <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: 10, color: '#8a7e7e' }}>
+              {environment === 'server' ? 'Cloud ports' : '8191 · 8192 · 8193 · 8195'}
             </span>
           </div>
         </div>

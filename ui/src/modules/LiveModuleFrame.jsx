@@ -89,11 +89,9 @@ export function LiveModuleFrame({ moduleDef, environment, onSwitchToCloud }) {
           <div className="offline-hint">
             <span>To start this service locally, run:</span>
             <code>
-              {moduleDef.id === 'vehicle' && 'python d:\\godezk_device_ops_v1\\medanta-hospital-vehicle-tracker\\backend\\vehicle_tracker.py'}
-              {moduleDef.id === 'face' && 'python d:\\godezk_device_ops_v1\\medanta-hospital-face-tracker\\backend\\face_tracker.py'}
-              {moduleDef.id === 'ppe' && 'python d:\\godezk_device_ops_v1\\medanta-hospital-icu-ppe-tracker\\backend\\server.py'}
-              {moduleDef.id === 'handwash' && 'python d:\\godezk_device_ops_v1\\medanta-hospital-handwash-monitor\\backend\\server.py'}
-              {moduleDef.id === 'counter' && 'python d:\\godezk_device_ops_v1\\medanta-hospital-counter-monitor\\backend\\server.py'}
+              {moduleDef.id === 'ppe' && 'Kitchen hygiene UI on port 8192'}
+              {moduleDef.id === 'counter' && 'Cash counter on port 8195'}
+              {moduleDef.id === 'attendance' && 'Staff attendance UI on port 8191'}
             </code>
           </div>
         </div>

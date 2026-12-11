@@ -289,7 +289,7 @@ export function CounterModule({ apiBase = 'http://127.0.0.1:8195' }) {
           </div>
           <div>
             <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.3px', whiteSpace: 'nowrap' }}>
-              Medanta Hospital · Cash &amp; Service Counter Monitor
+              Harley's · Cash &amp; Service Counter Monitor
             </h1>
             <div style={{ margin: '3px 0 0', fontSize: 12, color: '#64748b', fontWeight: 500 }}>
               Queue Management &nbsp;|&nbsp; Staff Presence &nbsp;|&nbsp; Service Efficiency &nbsp;|&nbsp; Crowd Monitoring
@@ -1084,7 +1084,7 @@ export function CounterModule({ apiBase = 'http://127.0.0.1:8195' }) {
                   <label className="form-label">Counter Name</label>
                   <input
                     className="form-input"
-                    placeholder="e.g. Pharmacy Counter 1 or OPD-3"
+                    placeholder="e.g. Harley's Counter"
                     value={newCounterForm.name}
                     onChange={(e) => {
                       const name = e.target.value;
@@ -1673,7 +1673,7 @@ function LittleBigScreenModal({ apiBase, counter, workerState, activeZoneType, s
                     onChange={(e) => onZoneChange({ is_24_7: e.target.checked })}
                     style={{ width: 16, height: 16, accentColor: '#0284c7' }}
                   />
-                  <span>24/7 Continuous Monitoring (e.g. Inpatient / Emergency)</span>
+                  <span>Open hours monitoring</span>
                 </label>
 
                 {!counter.is_24_7 && (

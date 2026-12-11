@@ -16,7 +16,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
   const [statusFilter, setStatusFilter] = useState('');
   const [streamFilter, setStreamFilter] = useState('');
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'focus'
-  const [focusStream, setFocusStream] = useState('icu_8_in');
+  const [focusStream, setFocusStream] = useState('kitchen_view_1');
   const [modalImage, setModalImage] = useState(null);
   const [error, setError] = useState(null);
 
@@ -38,7 +38,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
         if (Array.isArray(parsed) && parsed.length === 3) return parsed;
       }
     } catch (e) {}
-    return ['icu_8_backside', 'icu_8_in', 'icu_cori'];
+    return ['kitchen_view_1', '', ''];
   });
 
   const updateGridSlot = (slotIdx, streamKey) => {
@@ -134,9 +134,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
   };
 
   const devices = (state?.devices || [
-    { stream: 'icu_8_backside', name: 'ICU 8 Backside', role: 'inside', active: true, url: 'rtsp://124.123.89.162:31554/live/icu_8_backside' },
-    { stream: 'icu_8_in', name: 'ICU 8 Inside', role: 'inside', active: true, url: 'rtsp://124.123.89.162:31554/live/icu_8_in' },
-    { stream: 'icu_cori', name: 'ICU 7 8 Corridor', role: 'corridor', active: true, url: 'rtsp://124.123.89.162:31554/live/icu_cori' },
+    { stream: 'kitchen_view_1', name: 'Kitchen', role: 'inside', active: true, url: 'rtsp://124.123.89.162:31554/live/kitchen_view_1' },
   ]).filter(d => d.active !== false);
 
   const workers = state?.workers || {};
@@ -274,10 +272,10 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
           </div>
           <div>
             <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.3px' }}>
-              Medanta ICU · PPE Compliance Monitor
+              Harley's · PPE Compliance Monitor
             </h1>
             <div style={{ margin: '3px 0 0', fontSize: 12, color: '#64748b', fontWeight: 500 }}>
-              Infection Control &nbsp;|&nbsp; Mask &amp; Hairnet Protocol &nbsp;|&nbsp; 3-Camera ICU Monitoring &nbsp;|&nbsp; Live Person BBoxes
+              Kitchen hygiene &nbsp;|&nbsp; Mask, gloves, and hair cover &nbsp;|&nbsp; Live camera
             </div>
           </div>
         </div>
@@ -402,7 +400,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
       {/* Real-Time KPIs */}
       <section className="kpis">
         <div className="kpi" style={{ '--kpi': 'var(--teal-500)' }}>
-          <span>ICU Compliance Rate</span>
+          <span>Kitchen compliance</span>
           <b style={{ color: complianceRate < 80 ? 'var(--red-500)' : 'var(--teal-700)' }}>
             {complianceRate}%
           </b>
@@ -434,7 +432,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
         <div className="card span12">
           <div className="head">
             <div className="flex">
-              <h3>Live ICU Camera Feeds (3-Slot Grid)</h3>
+              <h3>Live kitchen camera</h3>
               <span className="badge compliant">● Green: Compliant</span>
               <span className="badge violation">● Red: Violation</span>
             </div>
@@ -799,7 +797,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
                       checked={rulesForm.required_ppe.includes('mask')}
                       onChange={() => handleTogglePpeItem('mask')}
                     />
-                    <span>Medical Mask (Mandatory)</span>
+                    <span>Mask</span>
                   </label>
 
                   <label className="check">
@@ -817,7 +815,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
                       checked={rulesForm.required_ppe.includes('gloves')}
                       onChange={() => handleTogglePpeItem('gloves')}
                     />
-                    <span>Medical Gloves</span>
+                    <span>Gloves</span>
                   </label>
 
                   <label className="check">
@@ -877,7 +875,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                 <h4 style={{ margin: 0, fontSize: 12, fontWeight: 800 }}>
-                  Registered ICU Cameras ({devices.length})
+                  Kitchen cameras ({devices.length})
                 </h4>
                 <button
                   className="btn sm"
@@ -993,7 +991,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. ICU 7 8 Corridor"
+                    placeholder="e.g. Kitchen"
                     value={cameraModal.name}
                     onChange={e => setCameraModal({ ...cameraModal, name: e.target.value })}
                   />

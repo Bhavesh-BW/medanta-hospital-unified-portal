@@ -1,4 +1,4 @@
-"""Medanta Hospital — Unified AI Operations Portal Gateway.
+"""Harley's — Unified AI Operations Portal Gateway.
 
 Serves the unified multi-module hospital dashboard and provides a single entrypoint
 for all hospital AI operations (ICU PPE, Hand Hygiene, Cash Counter, Face Recognition).
@@ -68,7 +68,7 @@ class UnifiedPortalHandler(SimpleHTTPRequestHandler):
 
         try:
             req = urllib.request.Request(target_url, data=body, method=method)
-            req.add_header('User-Agent', 'MedantaPortalGateway/1.0')
+            req.add_header('User-Agent', 'HarleysPortalGateway/1.0')
             if self.headers.get('Content-Type'):
                 req.add_header('Content-Type', self.headers.get('Content-Type'))
 
@@ -140,7 +140,7 @@ class UnifiedPortalHandler(SimpleHTTPRequestHandler):
             self.send_header('Content-Type', 'application/json')
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
-            self.wfile.write(b'{"status": "ok", "app": "Medanta Hospital Unified AI Operations Portal"}')
+            self.wfile.write(b'{"status": "ok", "app": "Harley\'s Unified AI Operations Portal"}')
             return
 
         # Reverse Proxy for CORS bypass
@@ -186,7 +186,7 @@ def main():
     port = int(os.environ.get('PORTAL_PORT', '8200'))
 
     print("=" * 68)
-    print("  🏥 MEDANTA HOSPITAL — UNIFIED AI OPERATIONS PORTAL")
+    print("  HARLEY'S — UNIFIED AI OPERATIONS PORTAL")
     print("=" * 68)
     print(f"  Portal UI URL:         http://127.0.0.1:{port}")
     print("  Integrated Vision AI Engines (6 Modules):")

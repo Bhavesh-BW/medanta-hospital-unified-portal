@@ -219,10 +219,10 @@ export function HandwashModule({ apiBase = 'http://127.0.0.1:8196' }) {
           </div>
           <div>
             <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.3px', whiteSpace: 'nowrap' }}>
-              Medanta Hospital · Hand Hygiene &amp; Scrub Monitor
+              Harley's · Hand Hygiene &amp; Scrub Monitor
             </h1>
             <div style={{ margin: '3px 0 0', fontSize: 12, color: '#64748b', fontWeight: 500 }}>
-              Infection Control &nbsp;|&nbsp; Staff Compliance &nbsp;|&nbsp; Patient Safety &nbsp;|&nbsp; WHO 20s Target Verification
+              Hand hygiene &nbsp;|&nbsp; Staff compliance &nbsp;|&nbsp; Food safety &nbsp;|&nbsp; 20s wash check
             </div>
           </div>
         </div>
@@ -1049,7 +1049,7 @@ export function HandwashModule({ apiBase = 'http://127.0.0.1:8196' }) {
               <th>Event</th>
               <th>Duration</th>
               <th>Status</th>
-              <th>Clinical Details</th>
+              <th>Details</th>
               <th>Snapshot</th>
             </tr>
           </thead>

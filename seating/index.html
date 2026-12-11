@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harley's · Customer Seating</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #221F1F;
+    --muted: #4A4A4A;
+    --rose: #d45770;
+    --blush: #F5D1D8;
+    --cream: #FEFEFA;
+    --ice: #CBEBF2;
+    --line: #eadfdf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: Poppins, sans-serif;
+    font-size: 14px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-end;
+    padding: 22px 28px 12px;
+  }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .mark {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--ink); color: var(--cream);
+    display: grid; place-items: center;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 26px;
+  }
+  h1 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 34px; font-weight: 600; margin: 0; line-height: 1;
+  }
+  .sub { color: var(--muted); margin-top: 4px; }
+  .clock { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rule {
+    margin: 0 28px 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    color: var(--muted);
+  }
+  .kpis, .cams, .split { padding: 0 28px 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .card, .panel {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .kpi-label { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .kpi-value { font-size: 28px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi-value.alert { color: var(--rose); }
+  .cams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  video, .fallback, .shot {
+    width: 100%; aspect-ratio: 16/9; background: #1b1919; border-radius: 12px; object-fit: contain; display: block;
+  }
+  .cam-head, .panel-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .cam-head h2, .panel-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 99px; display: inline-block; margin-right: 6px; background: #b9b1b1; }
+  .dot.on { background: #2f9e6b; }
+  .dot.off { background: var(--rose); }
+  .split { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; }
+  .tables { display: flex; flex-direction: column; gap: 8px; }
+  .table {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .table b { display: block; }
+  .table span { color: var(--muted); font-size: 12px; }
+  .pill {
+    border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+    background: var(--ice); color: var(--ink);
+  }
+  .pill.green { background: #e5f6ec; color: #1d7a45; }
+  .pill.yellow { background: #fff4d6; color: #8a6200; }
+  .pill.red { background: var(--blush); color: #9d2440; }
+  .pill.attended { background: #e5f6ec; color: #1d7a45; }
+  .pill.pending { background: #f7eef2; color: #7a4a58; }
+  .pill.unattended { background: var(--blush); color: #9d2440; }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 52px; text-align: right; }
+  .editor-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  input, select, button {
+    font: inherit; border-radius: 10px; border: 1px solid var(--line); padding: 8px 10px; background: #fff; color: var(--ink);
+  }
+  button { cursor: pointer; }
+  button.primary { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  button.rose { background: var(--rose); color: white; border-color: var(--rose); }
+  button.ghost { background: transparent; }
+  .shot-wrap { position: relative; border-radius: 12px; overflow: hidden; background: #1b1919; min-height: 180px; }
+  .shot-wrap img { width: 100%; display: block; }
+  .shot-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .zone-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .zone-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  th { color: var(--muted); font-weight: 500; }
+  .empty { color: var(--muted); padding: 8px 0; }
+  .settings { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 980px) {
+    .cams, .split { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">H</div>
+    <div>
+      <h1>Harley's seating</h1>
+      <div class="sub">Customer wait time and staff response</div>
+    </div>
+  </div>
+  <div><a href="/customers">Customers</a> · <span class="clock" id="clock">—</span></div>
+</header>
+<p class="rule">
+  Draw a table zone on either camera. The wait starts after a customer has been sitting in that zone for a few seconds.
+  It stops only when an enrolled staff member stays at the table. Walking past does not count.
+  Green is within the first limit, amber is the middle band, and rose is overdue.
+</p>
+<section class="kpis" id="kpis"></section>
+<section class="cams" id="cams"></section>
+<section class="split">
+  <div class="panel">
+    <div class="panel-head"><h2>Tables</h2><span id="staffLine" class="sub"></span></div>
+    <div class="tables" id="tables"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Draw a table zone</h2></div>
+    <div class="editor-tools">
+      <select id="camPick"></select>
+      <button type="button" id="loadShot">Load snapshot</button>
+      <button type="button" class="ghost" id="undoPoint">Undo point</button>
+    </div>
+    <div class="shot-wrap" id="shotWrap">
+      <img id="shot" alt="Camera snapshot">
+      <svg id="shotSvg" viewBox="0 0 1 1" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="editor-tools">
+      <input id="zoneName" placeholder="Table name" value="Table 1">
+      <input id="zoneCap" type="number" min="1" max="20" value="4" style="width:80px">
+      <button type="button" class="primary" id="saveZone">Save zone</button>
+    </div>
+    <div class="zone-list" id="zoneList"></div>
+  </div>
+</section>
+<section class="split">
+  <div class="panel">
+    <div class="panel-head"><h2>Recent visits</h2></div>
+    <table>
+      <thead><tr><th>When</th><th>Table</th><th>Wait</th><th>Result</th><th>Staff</th></tr></thead>
+      <tbody id="history"></tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Wait colours</h2></div>
+    <form class="settings" id="settings">
+      <label>Green until (seconds)<input id="green" type="number" min="15" max="900" value="120"></label>
+      <label>Rose after (seconds)<input id="yellow" type="number" min="30" max="1800" value="240"></label>
+      <button class="primary" type="submit">Save</button>
+    </form>
+    <p class="sub" id="settingNote">Attended inside the first limit stays green. Between the two limits is amber. Beyond the second limit is rose.</p>
+  </div>
+</section>
+<script>
+const clocks = document.getElementById('clock');
+const camsEl = document.getElementById('cams');
+const players = {};
+let latest = null;
+let draft = [];
+let shotCamera = null;
+
+function mmss(seconds) {
+  const s = Math.max(0, Number(seconds) || 0);
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+function waitIce(pc) {
+  if (pc.iceGatheringState === 'complete') return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, 1500);
+    pc.onicegatheringstatechange = () => {
+      if (pc.iceGatheringState === 'complete') {
+        clearTimeout(timer);
+        resolve();
+      }
+    };
+  });
+}
+
+async function startVideo(cameraId, video, fallback) {
+  if (players[cameraId]) return;
+  players[cameraId] = true;
+  try {
+    const pc = new RTCPeerConnection({ iceServers: [] });
+    pc.addTransceiver('video', { direction: 'recvonly' });
+    pc.ontrack = (ev) => {
+      video.srcObject = ev.streams[0];
+      video.style.display = 'block';
+      fallback.style.display = 'none';
+    };
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await waitIce(pc);
+    const res = await fetch('/api/webrtc', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sdp: pc.localDescription.sdp, type: pc.localDescription.type, camera: cameraId })
+    });
+    const answer = await res.json();
+    if (!res.ok) throw new Error(answer.error || 'WebRTC failed');
+    await pc.setRemoteDescription(answer);
+    setTimeout(() => {
+      if (!video.videoWidth) {
+        video.style.display = 'none';
+        fallback.style.display = 'block';
+        fallback.src = '/api/frame.jpg?camera=' + encodeURIComponent(cameraId) + '&t=' + Date.now();
+      }
+    }, 4000);
+  } catch (err) {
+    video.style.display = 'none';
+    fallback.style.display = 'block';
+  }
+}
+
+function render(state) {
+  latest = state;
+  clocks.textContent = state.now || '';
+  const k = state.kpis || {};
+  document.getElementById('kpis').innerHTML = [
+    ['Occupied tables', k.occupied || 0, ''],
+    ['Average wait', mmss(k.average_wait_seconds), ''],
+    ['Longest wait', mmss(k.longest_wait_seconds), ''],
+    ['Overdue', k.overdue || 0, k.overdue ? 'alert' : '']
+  ].map(([label, value, cls]) => `<div class="card"><div class="kpi-label">${label}</div><div class="kpi-value ${cls}">${value}</div></div>`).join('');
+
+  const staff = state.staff_ready
+    ? `${state.staff_enrolled} enrolled staff`
+    : 'Staff recognition is still loading';
+  document.getElementById('staffLine').textContent = staff + (state.pose_ready ? '' : ' · person detection offline');
+
+  const camKey = (state.cameras || []).map((cam) => cam.id).join('|');
+  if (camsEl.dataset.ids !== camKey) {
+    camsEl.dataset.ids = camKey;
+    camsEl.innerHTML = (state.cameras || []).map((cam) => `
+      <article class="card">
+        <div class="cam-head">
+          <h2><span class="dot" id="dot-${cam.id}"></span>${cam.name}</h2>
+          <span class="sub" id="meta-${cam.id}"></span>
+        </div>
+        <video id="vid-${cam.id}" autoplay muted playsinline></video>
+        <img class="fallback" id="img-${cam.id}" alt="" style="display:none">
+      </article>
+    `).join('');
+    (state.cameras || []).forEach((cam) => {
+      startVideo(cam.id, document.getElementById('vid-' + cam.id), document.getElementById('img-' + cam.id));
+    });
+  }
+  (state.cameras || []).forEach((cam) => {
+    const dot = document.getElementById('dot-' + cam.id);
+    const meta = document.getElementById('meta-' + cam.id);
+    if (!dot || !meta) return;
+    dot.className = 'dot ' + (cam.connected ? 'on' : 'off');
+    meta.textContent = cam.connected ? (cam.persons + ' people') : (cam.error || 'Connecting');
+  });
+
+  const rows = [];
+  (state.cameras || []).forEach((cam) => {
+    (cam.zones || []).forEach((zone) => {
+      rows.push(`<div class="table">
+        <div><b>${zone.name}</b><span>${cam.name}</span></div>
+        <span class="pill ${zone.level}">${zone.state_label}</span>
+        <div class="timer">${zone.elapsed_seconds == null ? '—' : mmss(zone.elapsed_seconds)}</div>
+      </div>`);
+    });
+  });
+  document.getElementById('tables').innerHTML = rows.join('') || '<div class="empty">No table zones yet. Draw one on a camera snapshot.</div>';
+
+  const pick = document.getElementById('camPick');
+  const pickKey = (state.cameras || []).map((cam) => cam.id + ':' + cam.name).join('|');
+  if (pick.dataset.ids !== pickKey) {
+    const previous = pick.value || (state.cameras[0] && state.cameras[0].id);
+    pick.innerHTML = (state.cameras || []).map((cam) => `<option value="${cam.id}">${cam.name}</option>`).join('');
+    pick.dataset.ids = pickKey;
+    if (previous) pick.value = previous;
+  }
+
+  const history = state.history || [];
+  document.getElementById('history').innerHTML = history.length ? history.map((row) => `
+    <tr>
+      <td>${row.seated_at || ''}</td>
+      <td>${row.zone_name || ''}</td>
+      <td>${row.wait_seconds == null ? '—' : mmss(row.wait_seconds)}</td>
+      <td>${row.status}</td>
+      <td>${row.staff_name || ''}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="5" class="empty">Visits appear here after a table is attended or left.</td></tr>';
+
+  if (document.activeElement !== document.getElementById('green')) {
+    document.getElementById('green').value = state.green_seconds;
+    document.getElementById('yellow').value = state.yellow_seconds;
+  }
+  paintZones();
+}
+
+function paintZones() {
+  const svg = document.getElementById('shotSvg');
+  const cameraId = document.getElementById('camPick').value;
+  const cam = (latest && latest.cameras || []).find((item) => item.id === cameraId);
+  const saved = (cam && shotCamera === cameraId) ? cam.zones : [];
+  const parts = saved.map((zone) => {
+    const pts = (zone.polygon || []).map((p) => p.join(',')).join(' ');
+    return `<polygon points="${pts}" fill="rgba(212,87,112,0.18)" stroke="#d45770" stroke-width="0.004"></polygon>`;
+  });
+  if (draft.length) {
+    parts.push(`<polyline points="${draft.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#221F1F" stroke-width="0.004"></polyline>`);
+    draft.forEach((p) => {
+      parts.push(`<circle cx="${p[0]}" cy="${p[1]}" r="0.008" fill="#221F1F"></circle>`);
+    });
+  }
+  svg.innerHTML = parts.join('');
+  const list = document.getElementById('zoneList');
+  const listHtml = (cam ? cam.zones : []).map((zone) => `
+    <div class="zone-row">
+      <span>${zone.name} · ${zone.capacity} seats · ${zone.state_label}</span>
+      <button type="button" class="ghost" data-del="${zone.id}">Remove</button>
+    </div>
+  `).join('') || '<div class="empty">This camera has no table zones.</div>';
+  if (list.dataset.html !== listHtml) {
+    list.dataset.html = listHtml;
+    list.innerHTML = listHtml;
+  }
+}
+
+async function refresh() {
+  try {
+    const res = await fetch('/api/state');
+    render(await res.json());
+  } catch (err) {
+    clocks.textContent = 'Reconnecting…';
+  }
+}
+
+document.getElementById('shotWrap').addEventListener('click', (ev) => {
+  if (ev.target.closest('button')) return;
+  const rect = ev.currentTarget.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  draft.push([
+    Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width)),
+    Math.min(1, Math.max(0, (ev.clientY - rect.top) / rect.height))
+  ]);
+  paintZones();
+});
+
+document.getElementById('undoPoint').onclick = () => { draft.pop(); paintZones(); };
+document.getElementById('camPick').onchange = () => { draft = []; shotCamera = null; paintZones(); };
+
+document.getElementById('loadShot').onclick = async () => {
+  const cameraId = document.getElementById('camPick').value;
+  const img = document.getElementById('shot');
+  img.src = '/api/snapshot?camera=' + encodeURIComponent(cameraId) + '&t=' + Date.now();
+  shotCamera = cameraId;
+  draft = [];
+  paintZones();
+};
+
+document.getElementById('saveZone').onclick = async () => {
+  const cameraId = document.getElementById('camPick').value;
+  if (draft.length < 3) {
+    alert('Click at least three corners of the table on the snapshot.');
+    return;
+  }
+  const res = await fetch('/api/zones', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      camera_id: cameraId,
+      name: document.getElementById('zoneName').value,
+      capacity: Number(document.getElementById('zoneCap').value || 4),
+      polygon: draft
+    })
+  });
+  const body = await res.json();
+  if (!res.ok) {
+    alert(body.error || 'Could not save the zone');
+    return;
+  }
+  draft = [];
+  const name = document.getElementById('zoneName');
+  const match = /^(.*?)(\d+)$/.exec(name.value.trim());
+  if (match) name.value = match[1] + (Number(match[2]) + 1);
+  refresh();
+};
+
+document.getElementById('zoneList').addEventListener('click', async (ev) => {
+  const id = ev.target.getAttribute('data-del');
+  if (!id) return;
+  await fetch('/api/zones/' + id, { method: 'DELETE' });
+  refresh();
+});
+
+document.getElementById('settings').onsubmit = async (ev) => {
+  ev.preventDefault();
+  await fetch('/api/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      green_seconds: Number(document.getElementById('green').value),
+      yellow_seconds: Number(document.getElementById('yellow').value)
+    })
+  });
+  document.getElementById('settingNote').textContent = 'Saved.';
+  refresh();
+};
+
+setInterval(() => {
+  document.querySelectorAll('.fallback').forEach((img) => {
+    if (img.style.display !== 'none' && img.id.startsWith('img-')) {
+      const cameraId = img.id.slice(4);
+      img.src = '/api/frame.jpg?camera=' + encodeURIComponent(cameraId) + '&t=' + Date.now();
+    }
+  });
+}, 1000);
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
