@@ -79,7 +79,7 @@ export const MODULE_REGISTRY = [
     component: null,
     defaultPort: {
       local: 8199,
-      server: 31030,
+      server: 31022,
     },
     path: '/?org=medanta',
   },
