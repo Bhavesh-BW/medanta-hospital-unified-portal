@@ -272,7 +272,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
           </div>
           <div>
             <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.3px' }}>
-              Harley's · PPE Compliance Monitor
+              Harley's · Kitchen hygiene
             </h1>
             <div style={{ margin: '3px 0 0', fontSize: 12, color: '#64748b', fontWeight: 500 }}>
               Kitchen hygiene &nbsp;|&nbsp; Mask, gloves, and hair cover &nbsp;|&nbsp; Live camera

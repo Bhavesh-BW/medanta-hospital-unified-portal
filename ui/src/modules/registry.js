@@ -55,6 +55,19 @@ export const MODULE_REGISTRY = [
     },
   },
   {
+    id: 'orders',
+    title: 'Cake Orders',
+    subtitle: 'Table 1 · mock till order · wrong cake alert',
+    icon: '🎂',
+    badge: 'LIVE',
+    badgeType: 'live',
+    path: '/orders',
+    defaultPort: {
+      local: 8193,
+      server: 31020,
+    },
+  },
+  {
     id: 'customers',
     title: 'Customers',
     subtitle: 'Same guest on every camera · time in the shop',

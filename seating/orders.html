@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harley's · Cake Orders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#221F1F; --muted:#4A4A4A; --rose:#d45770; --blush:#F5D1D8; --cream:#FEFEFA; --ice:#CBEBF2; --line:#eadfdf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: Poppins, sans-serif; font-size: 14px; }
+  header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; padding: 22px 28px 12px; }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .mark { width: 42px; height: 42px; border-radius: 12px; background: var(--ink); color: var(--cream); display: grid; place-items: center; font-family: "Cormorant Garamond", Georgia, serif; font-size: 26px; }
+  h1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 34px; font-weight: 600; margin: 0; line-height: 1; }
+  .sub, a { color: var(--muted); }
+  a { font-weight: 600; }
+  .wrap { padding: 0 28px 24px; }
+  .banner, .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+  .banner { padding: 16px 18px; margin-bottom: 14px; }
+  .banner.wrong { background: var(--blush); border-color: var(--rose); }
+  .banner.match { background: #e5f6ec; border-color: #8dceb0; }
+  .banner h2 { margin: 0 0 4px; font-size: 18px; }
+  .banner p { margin: 0; color: var(--muted); }
+  .banner.wrong h2, .banner.wrong p { color: #9d2440; }
+  .layout { display: grid; grid-template-columns: 1.4fr .8fr; gap: 14px; }
+  .card { padding: 14px 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 16px; }
+  img.live { width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #1b1919; border-radius: 12px; display: block; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .row span { color: var(--muted); }
+  .row b { text-align: right; }
+  .alert-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .alert-item { background: var(--blush); border-radius: 12px; padding: 10px 12px; color: #9d2440; }
+  .alert-item small { display: block; color: #7a4a58; margin-bottom: 4px; }
+  .empty { color: var(--muted); }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">H</div>
+    <div>
+      <h1>Harley's cake orders</h1>
+      <div class="sub">Table 1 on the close camera</div>
+    </div>
+  </div>
+  <div><a href="/">Seating</a> · <span id="clock" class="sub">—</span></div>
+</header>
+<div class="wrap">
+  <div id="banner" class="banner">
+    <h2>Checking Table 1</h2>
+    <p>The mock till order is 1 cake.</p>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <h2>Table 1 live</h2>
+      <img id="live" class="live" alt="Table 1 with cake boxes">
+    </div>
+    <div>
+      <div class="card">
+        <h2>Mock till order</h2>
+        <div class="row"><span>Order</span><b id="orderNo">HK-1041</b></div>
+        <div class="row"><span>Table</span><b>Table 1</b></div>
+        <div class="row"><span>Ordered</span><b id="ordered">1 cake</b></div>
+        <div class="row"><span>On the table</span><b id="served">—</b></div>
+        <div class="row"><span>Result</span><b id="result">Waiting</b></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>Wrong-order alerts</h2>
+        <div id="alerts" class="alert-list"><div class="empty">No wrong order yet.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function cakePhrase(count) {
+  const n = Number(count) || 0;
+  return n + ' cake' + (n === 1 ? '' : 's');
+}
+function esc(value) {
+  return String(value || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+}
+const banner = document.getElementById('banner');
+const labels = { waiting: 'Waiting for the cake', match: 'Order matches', wrong: 'Wrong order' };
+async function refresh() {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+  const img = document.getElementById('live');
+  img.src = '/api/cake-order.jpg?t=' + Date.now();
+  try {
+    const data = await (await fetch('/api/cake-order')).json();
+    const status = data.status || 'waiting';
+    banner.className = 'banner ' + (status === 'wrong' ? 'wrong' : status === 'match' ? 'match' : '');
+    banner.querySelector('h2').textContent = labels[status] || 'Checking Table 1';
+    banner.querySelector('p').textContent = data.message || '';
+    document.getElementById('orderNo').textContent = data.order_no || 'HK-1041';
+    document.getElementById('ordered').textContent = cakePhrase(data.ordered ?? 1);
+    document.getElementById('served').textContent = cakePhrase(data.served ?? 0);
+    document.getElementById('result').textContent = labels[status] || status;
+    const alerts = data.alerts || [];
+    document.getElementById('alerts').innerHTML = alerts.length ? alerts.map((item) => (
+      '<div class="alert-item"><small>' + esc(item.at) + ' · ' + esc(item.order_no) + ' · ' + esc(item.table) + '</small>' + esc(item.message) + '</div>'
+    )).join('') : '<div class="empty">No wrong order yet.</div>';
+  } catch (err) {
+    banner.className = 'banner';
+    banner.querySelector('p').textContent = 'The cake order check is not answering yet.';
+  }
+}
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

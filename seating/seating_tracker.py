@@ -71,6 +71,16 @@ ARCFACE_DST = np.array([
     [70.7299, 92.2041],
 ], dtype=np.float32)
 
+CAKE_CONF = float(os.environ.get('CAKE_CONF', '0.40'))
+CAKE_GAP_SEC = float(os.environ.get('CAKE_GAP_SEC', '1.0'))
+MOCK_CAKE_ORDER = {
+    'order_no': 'HK-1041',
+    'table': 'Table 1',
+    'camera_id': 'customers_close',
+    'item': 'Cake',
+    'quantity': 1,
+}
+
 DEFAULT_CAMERAS = [
     {
         'id': 'customers_close',
@@ -96,6 +106,12 @@ STATE_LABELS = {
     'COMPLETED': 'Completed',
     'UNATTENDED': 'Left unattended',
 }
+
+
+def cake_phrase(count):
+    number = int(count)
+    word = 'cake' if number == 1 else 'cakes'
+    return f'{number} {word}'
 
 
 def ist_stamp(ts=None):
@@ -418,8 +434,11 @@ class Vision:
         self.gallery_matrix = None
         self.gallery_people = []
         self.gallery_loaded_at = 0.0
+        self.cake = None
+        self.cake_names = {}
         self._load_pose()
         self._load_faces()
+        self._load_cake()
 
     def _load_pose(self):
         path = first_existing(POSE_CANDIDATES)
@@ -504,6 +523,43 @@ class Vision:
         else:
             self.gallery_matrix = None
             self.gallery_people = []
+
+    def _load_cake(self):
+        path = first_existing([
+            ROOT / 'models' / 'cakeBest.pt',
+            Path(r'c:\Users\Admin\Downloads\cakeBest.pt\cakeBest.pt'),
+        ])
+        if path is None:
+            print('Notice: cakeBest.pt was not found. Table 1 order check is off.', flush=True)
+            return
+        try:
+            from ultralytics import YOLO
+            self.cake = YOLO(str(path))
+            self.cake_names = dict(self.cake.names or {})
+            print(f'Cake model ready: {path.name} {self.cake_names}', flush=True)
+        except Exception as exc:
+            print(f'Notice: cake model failed to load: {exc}', flush=True)
+
+    def detect_cakes(self, frame):
+        if self.cake is None or frame is None or frame.size == 0:
+            return []
+        results = self.cake.predict(frame, conf=CAKE_CONF, verbose=False, imgsz=960, device='cpu')
+        result = results[0]
+        if result.boxes is None or len(result.boxes) == 0:
+            return []
+        boxes = result.boxes.xyxy.cpu().numpy()
+        confs = result.boxes.conf.cpu().numpy()
+        classes = result.boxes.cls.cpu().numpy().astype(int)
+        found = []
+        for box, conf, cls_id in zip(boxes, confs, classes):
+            name = str(self.cake_names.get(int(cls_id), '')).strip().lower()
+            if name != 'cake':
+                continue
+            found.append({
+                'bbox': [float(box[0]), float(box[1]), float(box[2]), float(box[3])],
+                'conf': float(conf),
+            })
+        return found
 
     def detect(self, frame):
         if self.pose is None:
@@ -715,6 +771,167 @@ def looks_seated(det, bbox):
     return ((y2 - y1) / max(1.0, x2 - x1)) < 1.35
 
 
+class CakeWatch:
+    """Compares cakes on Table 1 with the mock till order."""
+
+    def __init__(self, engine):
+        self.engine = engine
+        self.jpeg = None
+        self.seen = 0
+        self.status = 'waiting'
+        self.alert = False
+        self.message = f"{MOCK_CAKE_ORDER['table']} is waiting. The till ordered {cake_phrase(MOCK_CAKE_ORDER['quantity'])}."
+        self.alerts = []
+        self.checked_at = 0.0
+        self._pending = None
+        self._hits = 0
+        self._was_wrong = False
+        self.running = True
+        self.thread = threading.Thread(target=self._loop, daemon=True, name='cake-order')
+        self.thread.start()
+
+    def _loop(self):
+        while self.running and self.engine.running:
+            time.sleep(CAKE_GAP_SEC)
+            try:
+                self._check()
+            except Exception as exc:
+                print(f'Cake order check error: {exc}', flush=True)
+
+    def _table_zone(self):
+        camera_id = MOCK_CAKE_ORDER['camera_id']
+        for zone in self.engine.store.zones(camera_id):
+            if str(zone.get('name') or '').strip().lower() == MOCK_CAKE_ORDER['table'].lower() and len(zone.get('polygon') or []) >= 3:
+                return zone
+        return None
+
+    def _check(self):
+        runtime = self.engine.cameras.get(MOCK_CAKE_ORDER['camera_id'])
+        if runtime is None:
+            return
+        frame = runtime.grabber.latest()
+        if frame is None:
+            return
+        height, width = frame.shape[:2]
+        zone = self._table_zone()
+        cakes = []
+        if zone is not None:
+            xs = [point[0] * width for point in zone['polygon']]
+            ys = [point[1] * height for point in zone['polygon']]
+            pad_x = width * 0.06
+            pad_y = height * 0.06
+            x1 = max(0, int(min(xs) - pad_x))
+            y1 = max(0, int(min(ys) - pad_y))
+            x2 = min(width, int(max(xs) + pad_x))
+            y2 = min(height, int(max(ys) + pad_y))
+            crop = frame[y1:y2, x1:x2]
+            for item in self.engine.vision.detect_cakes(crop):
+                box = item['bbox']
+                abs_box = [box[0] + x1, box[1] + y1, box[2] + x1, box[3] + y1]
+                cx = (abs_box[0] + abs_box[2]) * 0.5
+                cy = (abs_box[1] + abs_box[3]) * 0.5
+                if point_distance(cx, cy, zone['polygon'], width, height) >= 0:
+                    cakes.append({'bbox': abs_box, 'conf': item['conf']})
+        count = len(cakes)
+        if count == self._pending:
+            self._hits += 1
+        else:
+            self._pending = count
+            self._hits = 1
+        if self._hits >= 2:
+            self.seen = count
+        ordered = int(MOCK_CAKE_ORDER['quantity'])
+        table = MOCK_CAKE_ORDER['table']
+        if self.seen <= 0:
+            status = 'waiting'
+            alert = False
+            message = f'{table} is waiting. The till ordered {cake_phrase(ordered)}.'
+        elif self.seen == ordered:
+            status = 'match'
+            alert = False
+            message = f'{table} matches the order. {cake_phrase(self.seen).capitalize()} is on the table.'
+        else:
+            status = 'wrong'
+            alert = True
+            verb = 'is' if self.seen == 1 else 'are'
+            message = (
+                f'Wrong order at {table}. The till ordered {cake_phrase(ordered)}. '
+                f'{cake_phrase(self.seen).capitalize()} {verb} on the table.'
+            )
+        if alert and not self._was_wrong:
+            self.alerts.insert(0, {
+                'at': ist_stamp(),
+                'table': table,
+                'order_no': MOCK_CAKE_ORDER['order_no'],
+                'ordered': ordered,
+                'served': self.seen,
+                'message': message,
+            })
+            self.alerts = self.alerts[:12]
+            print(message, flush=True)
+        self._was_wrong = alert
+        self.status = status
+        self.alert = alert
+        self.message = message
+        self.checked_at = time.time()
+        self._draw(frame, zone, cakes, width, height)
+
+    def _draw(self, frame, zone, cakes, width, height):
+        overlay = frame.copy()
+        scale = max(0.85, width / 1600.0)
+        thick = max(2, width // 700)
+        font = cv2.FONT_HERSHEY_SIMPLEX
+        if self.alert:
+            color = (112, 87, 212)
+        elif self.status == 'match':
+            color = (90, 160, 90)
+        else:
+            color = (180, 170, 150)
+        if zone is not None:
+            pts = np.array([[int(p[0] * width), int(p[1] * height)] for p in zone['polygon']], dtype=np.int32)
+            tint = overlay.copy()
+            cv2.fillPoly(tint, [pts], color)
+            cv2.addWeighted(tint, 0.18, overlay, 0.82, 0, overlay)
+            cv2.polylines(overlay, [pts], True, color, thick + 1)
+            x, y, _w, _h = cv2.boundingRect(pts)
+            self._paint(overlay, f"{MOCK_CAKE_ORDER['table']}  order {cake_phrase(MOCK_CAKE_ORDER['quantity'])}", x + 8, y + 36, (245, 245, 242), scale, thick, font)
+        for index, cake in enumerate(cakes, start=1):
+            x1, y1, x2, y2 = [int(v) for v in cake['bbox']]
+            cv2.rectangle(overlay, (x1, y1), (x2, y2), (80, 180, 255), thick)
+            self._paint(overlay, f'Cake {index}', x1, max(28, y1 - 8), (80, 180, 255), scale * 0.85, thick, font)
+        banner = self.message if zone is not None else 'Table 1 is not drawn on the close camera.'
+        self._paint(overlay, banner[:110], 16, 48, (255, 255, 255), scale, thick, font)
+        ok, buf = cv2.imencode('.jpg', overlay, [int(cv2.IMWRITE_JPEG_QUALITY), 72])
+        if ok:
+            self.jpeg = buf.tobytes()
+
+    def _paint(self, image, text, x, y, color, scale, thick, font):
+        (tw, th), _ = cv2.getTextSize(text, font, scale, thick)
+        y = max(th + 10, int(y))
+        x = max(0, int(x))
+        cv2.rectangle(image, (x, y - th - 10), (x + tw + 14, y + 10), (32, 30, 30), -1)
+        cv2.putText(image, text, (x + 7, y), font, scale, color, thick, cv2.LINE_AA)
+
+    def report(self):
+        ordered = int(MOCK_CAKE_ORDER['quantity'])
+        return {
+            'app': "Harley's cake orders",
+            'order_no': MOCK_CAKE_ORDER['order_no'],
+            'table': MOCK_CAKE_ORDER['table'],
+            'camera_id': MOCK_CAKE_ORDER['camera_id'],
+            'camera_name': 'Customer Seating Area Close',
+            'item': MOCK_CAKE_ORDER['item'],
+            'ordered': ordered,
+            'served': self.seen,
+            'status': self.status,
+            'alert': self.alert,
+            'message': self.message,
+            'model_ready': self.engine.vision.cake is not None,
+            'checked_at': ist_stamp(self.checked_at) if self.checked_at else None,
+            'alerts': list(self.alerts),
+        }
+
+
 class Engine:
     def __init__(self):
         self.store = Store(DB_PATH)
@@ -729,6 +946,7 @@ class Engine:
             self.cameras[cam['id']] = runtime
         self.thread = threading.Thread(target=self._loop, daemon=True, name='seating-analyze')
         self.thread.start()
+        self.cake_watch = CakeWatch(self)
 
     def _loop(self):
         while self.running:
@@ -1225,6 +1443,7 @@ def _cash_frame(camera):
         return None
 INDEX_PATH = ROOT / 'index.html'
 CUSTOMERS_PATH = ROOT / 'customers.html'
+ORDERS_PATH = ROOT / 'orders.html'
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1275,6 +1494,29 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(500, {'error': 'customers.html is missing'})
                 return
             self._send(200, CUSTOMERS_PATH.read_bytes(), 'text/html; charset=utf-8')
+            return
+        if path == '/orders':
+            if not ORDERS_PATH.exists():
+                self._send(500, {'error': 'orders.html is missing'})
+                return
+            self._send(200, ORDERS_PATH.read_bytes(), 'text/html; charset=utf-8')
+            return
+        if path == '/api/cake-order':
+            watch = getattr(ENGINE, 'cake_watch', None)
+            if watch is None:
+                self._send(503, {'error': 'Cake order check is not ready'})
+                return
+            self._send(200, watch.report())
+            return
+        if path == '/api/cake-order.jpg':
+            watch = getattr(ENGINE, 'cake_watch', None)
+            blob = None if watch is None else watch.jpeg
+            if not blob:
+                blob = ENGINE.jpeg_for(MOCK_CAKE_ORDER['camera_id'])
+            if not blob:
+                self._send(404, {'error': 'No frame yet'})
+                return
+            self._send(200, blob, 'image/jpeg')
             return
         if path.startswith('/api/customer-feed/'):
             camera = path.rsplit('/', 1)[-1].replace('.jpg', '')
