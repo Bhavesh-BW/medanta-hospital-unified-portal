@@ -1002,7 +1002,7 @@ export function PpeModule({ apiBase = 'http://127.0.0.1:8186' }) {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. rtsp://124.123.89.162:31554/live/icu_cori"
+                    placeholder="e.g. rtsp://124.123.89.162:31554/live/kitchen_view_1"
                     value={cameraModal.url}
                     onChange={e => setCameraModal({ ...cameraModal, url: e.target.value })}
                   />

@@ -13,9 +13,9 @@
   --text-secondary: #475569;
   --text-muted: #94a3b8;
 
-  --medanta-blue: #0284c7;
-  --medanta-indigo: #4f46e5;
-  --medanta-cyan: #06b6d4;
+  --harley-rose: #0284c7;
+  --harley-deep: #4f46e5;
+  --harley-soft: #06b6d4;
 
   --status-green: #10b981;
   --status-green-bg: #ecfdf5;
@@ -365,7 +365,7 @@
 
 }
 .counter-scope .btn-primary {
- background: var(--medanta-blue); color: white; 
+ background: var(--harley-rose); color: white; 
 }
 .counter-scope .btn-primary:hover {
  background: #0369a1; 

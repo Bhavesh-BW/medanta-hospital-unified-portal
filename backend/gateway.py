@@ -1,7 +1,6 @@
 """Harley's — Unified AI Operations Portal Gateway.
 
-Serves the unified multi-module hospital dashboard and provides a single entrypoint
-for all hospital AI operations (ICU PPE, Hand Hygiene, Cash Counter, Face Recognition).
+Serves Harley's bakery portal and the live kitchen, counter, seating, and attendance screens.
 """
 
 import os
@@ -190,12 +189,10 @@ def main():
     print("=" * 68)
     print(f"  Portal UI URL:         http://127.0.0.1:{port}")
     print("  Integrated Vision AI Engines (6 Modules):")
-    print("    1. 🛡️  ICU PPE Compliance Monitor       (Local: 8186  | Server: 31018)")
-    print("    2. 🧼  Hand Hygiene & OT Scrub Station   (Local: 8196  | Server: 31020)")
-    print("    3. 💳  Cash & Service Counter Monitor     (Local: 8195  | Server: 31019)")
-    print("    4. 🚗  Vehicle & Gate Journey Tracker    (Local: 8190  | Server: 31016)")
-    print("    5. 👤  Biometric Face & Threat Hub       (Local: 8198  | Server: 31017)")
-    print("    6. 👥  Employee Attendance & Movement     (Local: 8198  | Server: 31022)")
+    print("    1. Kitchen hygiene                         (Local: 8186)")
+    print("    2. Cash counter                            (Local: 8195)")
+    print("    3. Customer seating                        (Local: 8193)")
+    print("    4. Staff attendance                        (Local: 8198)")
     print("=" * 68)
 
     server = ThreadingHTTPServer((host, port), UnifiedPortalHandler)
